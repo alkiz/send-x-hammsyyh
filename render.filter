@@ -1,0 +1,13 @@
+# sendx.mp4 render — run in this session from the two generated stills.
+# 15 s, 1080x1920, 30 fps, H.264 + silent AAC.
+# Still A (0-8 s): phone mockup of the @hammsyyh_ X profile, slow zoom in.
+# Still B (7-15 s): FOLLOW @hammsyyh_ graphic, slow zoom out.
+# 1 s crossfade at t=7; title text 0.5-6.5 s, closing text 8-14.5 s.
+ffmpeg -y -v error \
+  -loop 1 -i media-generation-sendx-wide-0-85f9e3c2-6b10-4ea9-b08f-75367bdba639.webp \
+  -loop 1 -i media-generation-sendx-graphic-0-6f3badab-36d6-488c-8dfa-ad1a8bc14c3d.webp \
+  -f lavfi -i anullsrc=channel_layout=stereo:sample_rate=44100 \
+  -filter_complex "[0:v]scale=1152:2048,zoompan=z='1+0.0005*on':d=240:s=1080x1920:fps=30[v0];[1:v]scale=1152:2048,zoompan=z='1.12-0.0005*on':d=240:s=1080x1920:fps=30[v1];[v0][v1]xfade=transition=fade:duration=1:offset=7[x];[x]drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:text='Follow @hammsyyh_':fontsize=64:fontcolor=white:borderw=2:bordercolor=black:x=(w-text_w)/2:y=120:enable='between(t,0.5,6.5)',drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:text='AI agents · Web3 · Crypto':fontsize=46:fontcolor=white:borderw=2:bordercolor=black:x=(w-text_w)/2:y=1740:enable='between(t,8,14.5)'[v]" \
+  -map "[v]" -map 2:a -c:v libx264 -pix_fmt yuv420p -r 30 -c:a aac -shortest -t 15 sendx.mp4
+# Result: 15.00 s, 1080x1920, 30 fps, 3,944,735 B,
+# sha256 de998a98cb638cda65fa2c6a79beb6030fa0519420d78e675d9b939d835050ab
